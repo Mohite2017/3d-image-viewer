@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>3D Image Viewer</title>
+<style>
+html,body{margin:0;overflow:hidden;background:#050505;font-family:Arial}
+#loading{position:absolute;top:20px;left:20px;color:#fff;z-index:10}
+</style>
+</head>
+<body>
+<div id="loading">Drag • Zoom • Touch</div>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170/build/three.module.js",
+  "OrbitControls":"https://cdn.jsdelivr.net/npm/three@0.170/examples/jsm/controls/OrbitControls.js"
+ }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "OrbitControls";
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x050505);
+
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,100);
+camera.position.set(0,1.8,5);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+document.body.appendChild(renderer.domElement);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.autoRotate=true;
+controls.enableZoom=true;
+
+scene.add(new THREE.AmbientLight(0xffffff,1.5));
+
+const light=new THREE.DirectionalLight(0xffffff,3);
+light.position.set(5,10,5);
+light.castShadow=true;
+scene.add(light);
+
+const floor=new THREE.Mesh(
+ new THREE.CircleGeometry(10,64),
+ new THREE.MeshPhysicalMaterial({color:0x111111,metalness:1,roughness:0.05})
+);
+floor.rotation.x=-Math.PI/2;
+floor.receiveShadow=true;
+scene.add(floor);
+
+const tex=new THREE.TextureLoader().load("image.jpg");
+const plane=new THREE.Mesh(
+ new THREE.PlaneGeometry(2,3),
+ new THREE.MeshPhysicalMaterial({map:tex,transparent:true,side:THREE.DoubleSide})
+);
+plane.position.y=1.5;
+plane.castShadow=true;
+scene.add(plane);
+
+addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+
+function animate(){
+ requestAnimationFrame(animate);
+ controls.update();
+ renderer.render(scene,camera);
+}
+animate();
+</script>
+</body>
+</html>
